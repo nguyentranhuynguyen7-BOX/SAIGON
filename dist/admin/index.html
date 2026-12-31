@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sài Gòn Stock Exchange — Admin Control</title>
+    <script type="module" crossorigin src="../assets/admin-CJdX6zhH.js"></script>
+    <link rel="modulepreload" crossorigin href="../assets/chart-service-BOjWLzz7.js">
+    <link rel="stylesheet" crossorigin href="../assets/admin-DnJz13Xg.css">
+  </head>
+  <body>
+    <div class="admin-shell">
+      <!-- Header -->
+      <header class="admin-header">
+        <div class="header-left">
+          <span class="status-dot"></span>
+          <div>
+            <h1>ADMIN CONTROL CENTER</h1>
+            <p class="muted">Sài Gòn Stock Exchange · Máy 2</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="room-chip">
+            <span class="muted">ĐANG ĐIỀU KHIỂN</span>
+            <strong id="room-code">Chưa chọn phòng</strong>
+          </div>
+          <span id="connection-badge" class="badge badge-warn">LOCAL SYNC</span>
+          <a href="../presentation/" class="btn btn-ghost">Mở Presentation</a>
+        </div>
+      </header>
+
+      <!-- Live Room List -->
+      <section class="admin-card rooms-panel" aria-label="Danh sách phòng đang có">
+        <div class="card-head">
+          <div>
+            <h2>DANH SÁCH PHÒNG ĐANG CÓ</h2>
+            <p class="muted">Mỗi máy mở trang chơi sẽ tự tạo 1 mã phòng và hiển thị tại đây theo thời gian thực.</p>
+          </div>
+          <div class="rooms-head-right">
+            <span id="room-count-badge" class="badge badge-warn">0 phòng</span>
+            <button type="button" id="btn-auth-toggle" class="btn btn-ghost">Đăng nhập Firebase</button>
+          </div>
+        </div>
+        <div id="admin-auth-bar" class="auth-bar" hidden>
+          <input id="auth-email" type="email" placeholder="Email quản trị" />
+          <input id="auth-password" type="password" placeholder="Mật khẩu" />
+          <button type="button" id="btn-auth-login" class="btn btn-primary">Đăng nhập</button>
+          <button type="button" id="btn-auth-logout" class="btn btn-secondary" hidden>Đăng xuất</button>
+          <span id="auth-status-text" class="muted">Chưa đăng nhập</span>
+        </div>
+        <div id="admin-room-list" class="room-grid">
+          <p class="muted">Chưa có phòng nào đang mở. Hãy mở link chơi <code>/presentation/</code> trên một tab hoặc máy khác.</p>
+        </div>
+      </section>
+
+      <!-- Workspace Grid -->
+      <div class="admin-body">
+        <!-- Sidebar: 3 Companies -->
+        <aside class="admin-card sidebar">
+          <h2>BA TẬP ĐOÀN</h2>
+          <div id="admin-company-list" class="company-list"></div>
+          <button type="button" id="btn-manage-companies" class="btn btn-secondary full">
+            Quản lý công ty
+          </button>
+        </aside>
+
+        <!-- Main: Interactive Chart Area -->
+        <main class="admin-card main-chart">
+          <div class="card-head">
+            <div>
+              <h2>BIỂU ĐỒ NẾN THỊ TRƯỜNG</h2>
+              <p class="muted">Không giới hạn biên độ · Click lên biểu đồ hoặc nhập % tùy ý (có thể định giá trước khi đang hỏi)</p>
+            </div>
+            <div class="chart-head-badges">
+              <span id="admin-timer-badge" class="badge badge-warn">20s</span>
+              <span id="admin-index-badge" class="index-pill">1,000.00</span>
+            </div>
+          </div>
+          <div class="chart-live-wrapper">
+            <div id="admin-chart-container" class="chart-live-canvas"></div>
+          </div>
+          <div class="chart-target-bar">
+            <span class="muted">Giá mục tiêu đang chọn:</span>
+            <strong id="admin-target-label">Chưa chọn (click biểu đồ hoặc nhập %)</strong>
+          </div>
+          <div class="chart-custom-input">
+            <label for="admin-custom-pct" class="muted">Nhập % tăng/giảm tùy ý:</label>
+            <input id="admin-custom-pct" type="number" step="0.5" placeholder="VD: 15 hoặc -20" />
+            <button type="button" id="btn-apply-pct" class="btn btn-secondary">Áp dụng %</button>
+          </div>
+          <div class="chart-actions">
+            <button type="button" id="btn-preset-price" class="btn btn-warn">Định giá trước cho vòng</button>
+            <button type="button" id="btn-select-price" class="btn btn-primary">Chốt giá ngay</button>
+            <button type="button" id="btn-auto-price" class="btn btn-secondary">Tự động chọn giá</button>
+            <button type="button" id="btn-toggle-timer" class="btn btn-ghost">Đếm ngược 20s</button>
+          </div>
+        </main>
+
+        <!-- Right Panel: Match Status -->
+        <aside class="admin-card right-panel">
+          <h2>TRẠNG THÁI TRẬN ĐẤU</h2>
+          <dl class="state-list">
+            <div>
+              <dt>Phase</dt>
+              <dd id="state-phase">LOBBY</dd>
+            </div>
+            <div>
+              <dt>Vòng</dt>
+              <dd id="state-round">ROUND 01</dd>
+            </div>
+            <div>
+              <dt>Công ty đang chơi</dt>
+              <dd id="state-active-company">GEMINI CORPORATION</dd>
+            </div>
+            <div>
+              <dt>Câu hỏi</dt>
+              <dd id="state-question">Chưa bắt đầu</dd>
+            </div>
+            <div>
+              <dt>Giá định trước vòng này</dt>
+              <dd id="state-scheduled-price">Chưa định</dd>
+            </div>
+          </dl>
+          <button type="button" id="btn-edit-questions" class="btn btn-secondary full">
+            Chỉnh sửa câu hỏi
+          </button>
+        </aside>
+      </div>
+
+      <!-- Match History Panel -->
+      <section class="admin-card history-panel" aria-label="Lịch sử trận đấu">
+        <div class="card-head">
+          <h2>LỊCH SỬ TRẬN ĐẤU</h2>
+          <div class="history-tabs">
+            <button type="button" class="btn btn-secondary active-tab" data-history-tab="transactions">Giao dịch</button>
+            <button type="button" class="btn btn-secondary" data-history-tab="answers">Trả lời</button>
+            <button type="button" class="btn btn-secondary" data-history-tab="bankruptcies">Phá sản</button>
+          </div>
+        </div>
+        <div id="admin-history-list" class="history-list">
+          <p class="muted">Chưa có dữ liệu lịch sử trong phòng đang chọn.</p>
+        </div>
+      </section>
+
+      <!-- Footer Controls & Log -->
+      <footer class="admin-card admin-footer">
+        <div class="footer-controls">
+          <button type="button" id="btn-start-game" class="btn btn-primary">Bắt đầu trận đấu</button>
+          <button type="button" id="btn-pause-game" class="btn btn-warn">Tạm dừng</button>
+          <button type="button" id="btn-resume-game" class="btn btn-secondary">Tiếp tục</button>
+          <button type="button" id="btn-reset-room" class="btn btn-secondary">Reset phòng</button>
+          <button type="button" id="btn-end-game" class="btn btn-danger">Kết thúc trận đấu</button>
+        </div>
+        <div id="admin-log" class="admin-log">
+          Sẵn sàng ở Giai đoạn 1. Nhấn các nút điều khiển để kiểm tra giao diện nền.
+        </div>
+      </footer>
+    </div>
+
+    <!-- Modal: Question Manager -->
+    <div id="modal-questions" class="modal-backdrop" hidden>
+      <div class="modal-dialog modal-wide">
+        <div class="card-head">
+          <div>
+            <h2>QUẢN LÝ CÂU HỎI (QUESTION MANAGER)</h2>
+            <p class="muted">Thêm, sửa, xóa, nhập/xuất JSON và đồng bộ trực tiếp sang phòng đang chọn.</p>
+          </div>
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-questions">Đóng ✕</button>
+        </div>
+
+        <div class="qm-toolbar">
+          <div class="qm-type-tabs" role="tablist" aria-label="Phân loại câu hỏi">
+            <button type="button" id="btn-qm-tab-mcq" class="btn btn-secondary active-tab" data-qm-tab="MCQ">
+              Trắc nghiệm 4 đáp án (<span id="qm-count-mcq">0</span>)
+            </button>
+            <button type="button" id="btn-qm-tab-tf" class="btn btn-secondary" data-qm-tab="TF">
+              Trắc nghiệm Đúng / Sai (<span id="qm-count-tf">0</span>)
+            </button>
+          </div>
+          <button type="button" id="btn-qm-new" class="btn btn-primary">+ Thêm câu hỏi</button>
+          <label class="btn btn-secondary file-btn">
+            Nhập JSON
+            <input id="input-qm-import" type="file" accept=".json,application/json" hidden />
+          </label>
+          <button type="button" id="btn-qm-export" class="btn btn-secondary">Xuất JSON</button>
+          <button type="button" id="btn-qm-reset" class="btn btn-warn">Khôi phục mẫu</button>
+          <button type="button" id="btn-qm-sync" class="btn btn-primary">Đồng bộ sang phòng</button>
+        </div>
+
+        <div class="qm-grid">
+          <div id="qm-list" class="qm-list"></div>
+
+          <form id="qm-form" class="qm-form">
+            <input type="hidden" id="qm-id" />
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="qm-type">Loại câu hỏi</label>
+                <select id="qm-type">
+                  <option value="MCQ">Trắc nghiệm 4 đáp án (A/B/C/D)</option>
+                  <option value="TF">Đúng / Sai (True / False)</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="qm-category">Chủ đề</label>
+                <input id="qm-category" type="text" placeholder="VD: Tài chính, Chứng khoán, AI..." required />
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="qm-question">Nội dung câu hỏi</label>
+              <textarea id="qm-question" rows="2" placeholder="Nhập nội dung câu hỏi..." required></textarea>
+            </div>
+            <div class="form-row">
+              <label for="qm-image">Hình ảnh đính kèm (tùy chọn)</label>
+              <div class="qm-image-controls">
+                <input id="qm-image" type="text" placeholder="Dán URL ảnh hoặc đường dẫn /images/..." />
+                <label class="btn btn-secondary file-btn">
+                  Chọn ảnh
+                  <input id="input-qm-image" type="file" accept="image/*" hidden />
+                </label>
+                <button type="button" id="btn-qm-clear-image" class="btn btn-ghost">Xóa ảnh</button>
+              </div>
+              <div id="qm-image-preview" class="qm-image-preview" hidden>
+                <img id="qm-image-preview-img" src="" alt="Xem trước ảnh câu hỏi" />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="qm-ans-a" id="qm-label-a">Đáp án A</label>
+                <input id="qm-ans-a" type="text" required />
+              </div>
+              <div class="form-row">
+                <label for="qm-ans-b" id="qm-label-b">Đáp án B</label>
+                <input id="qm-ans-b" type="text" required />
+              </div>
+              <div class="form-row" id="qm-row-c">
+                <label for="qm-ans-c">Đáp án C</label>
+                <input id="qm-ans-c" type="text" required />
+              </div>
+              <div class="form-row" id="qm-row-d">
+                <label for="qm-ans-d">Đáp án D</label>
+                <input id="qm-ans-d" type="text" required />
+              </div>
+            </div>
+            <div class="form-row" id="qm-tf-correct-wrap" hidden>
+              <label>Đáp án Đúng / Sai cho từng ý (tùy chọn mọi tổ hợp: 3Đ-1S, 2Đ-2S, 1Đ-3S, 4Đ, 4S...)</label>
+              <div class="form-grid-2">
+                <div class="form-row">
+                  <label for="qm-tf-a">Ý A</label>
+                  <select id="qm-tf-a">
+                    <option value="true">Đúng</option>
+                    <option value="false">Sai</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="qm-tf-b">Ý B</label>
+                  <select id="qm-tf-b">
+                    <option value="true">Đúng</option>
+                    <option value="false">Sai</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="qm-tf-c">Ý C</label>
+                  <select id="qm-tf-c">
+                    <option value="true">Đúng</option>
+                    <option value="false">Sai</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="qm-tf-d">Ý D</label>
+                  <select id="qm-tf-d">
+                    <option value="true">Đúng</option>
+                    <option value="false">Sai</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-row" id="qm-mcq-correct-row">
+                <label for="qm-correct">Đáp án đúng</label>
+                <select id="qm-correct">
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="C">C</option>
+                  <option value="D">D</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="qm-explanation">Giải thích</label>
+                <input id="qm-explanation" type="text" placeholder="Giải thích ngắn gọn..." />
+              </div>
+            </div>
+            <div class="chart-actions">
+              <button type="submit" class="btn btn-primary">Lưu câu hỏi</button>
+              <button type="button" id="btn-qm-delete" class="btn btn-danger" hidden>Xóa câu hỏi này</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Company Manager -->
+    <div id="modal-companies" class="modal-backdrop" hidden>
+      <div class="modal-dialog">
+        <div class="card-head">
+          <div>
+            <h2>QUẢN LÝ BA TẬP ĐOÀN</h2>
+            <p class="muted">Đổi tên đầy đủ và tên ngắn hiển thị trên cả Admin và Máy trình chiếu.</p>
+          </div>
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-companies">Đóng ✕</button>
+        </div>
+        <form id="cm-form" class="qm-form">
+          <div id="cm-fields" class="cm-fields"></div>
+          <div class="chart-actions">
+            <button type="submit" class="btn btn-primary">Lưu & đồng bộ sang phòng</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </body>
+</html>

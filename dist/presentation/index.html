@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sài Gòn Stock Exchange — Presentation</title>
+    <script type="module" crossorigin src="../assets/presentation-DRrHa_AV.js"></script>
+    <link rel="modulepreload" crossorigin href="../assets/chart-service-BOjWLzz7.js">
+    <link rel="stylesheet" crossorigin href="../assets/presentation-6fmQYiNJ.css">
+  </head>
+  <body>
+    <canvas id="scene-canvas" aria-label="Cảnh 3D Sài Gòn Stock Exchange"></canvas>
+
+    <div class="hud-overlay">
+      <!-- Top Bar -->
+      <header class="topbar glass">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <div>
+            <h1>SÀI GÒN STOCK EXCHANGE</h1>
+            <p class="brand-sub">Giai đoạn 7 · Hiệu ứng điện ảnh & Âm thanh</p>
+          </div>
+        </div>
+        <div class="topbar-meta">
+          <span id="room-code-pill" class="pill pill-emerald" title="Mã phòng mặc định của máy này">PHÒNG: --</span>
+          <span id="sync-mode-pill" class="pill pill-muted">LOCAL SYNC</span>
+          <span id="phase-badge" class="pill pill-cyan">LOBBY</span>
+          <span id="round-label" class="pill pill-gold">ROUND 01</span>
+          <button type="button" id="btn-reset-top" class="btn-outline" title="Chơi lại từ đầu">
+            Chơi lại
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Two-Column Layout: Left (Companies + Market) | Right (Question / Stage) -->
+      <main class="stage-grid">
+        <div class="left-column">
+          <!-- Company Scoreboard -->
+          <section id="company-strip" class="company-strip" aria-label="Bảng tài sản ba tập đoàn"></section>
+
+          <!-- Market & Pending Trades Panel -->
+          <aside id="market-panel" class="panel glass" aria-label="Chỉ số thị trường">
+            <div class="panel-header">
+              <span class="panel-title">MARKET INDEX</span>
+              <span id="market-delta" class="pill pill-emerald">+0.00%</span>
+            </div>
+            <div id="market-index" class="market-index">1,000.00</div>
+            <div class="live-chart-box">
+              <div id="side-market-chart" class="live-chart-canvas"></div>
+            </div>
+            <div class="sub-section">
+              <div class="panel-header">
+                <span class="panel-title">VỊ THẾ CHỜ CHỐT GIÁ</span>
+                <span id="pending-count" class="pill pill-muted">0</span>
+              </div>
+              <div id="pending-trades-list" class="mini-list">
+                <p class="empty-note">Chưa có giao dịch nào trong vòng này.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Dynamic Main Stage Panel (Questions, Trading, Results) -->
+        <section id="stage-panel" class="panel glass" aria-live="polite"></section>
+      </main>
+    </div>
+
+    <div id="pause-overlay" class="pause-overlay" hidden>
+      <div class="pause-card glass">
+        <span class="pill pill-gold">TẠM DỪNG</span>
+        <h2>Trận đấu đang được Admin tạm dừng</h2>
+        <p class="lobby-copy">Vui lòng chờ điều hành viên tiếp tục trận đấu.</p>
+      </div>
+    </div>
+
+  </body>
+</html>

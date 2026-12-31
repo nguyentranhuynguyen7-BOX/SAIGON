@@ -1,0 +1,36 @@
+@media (max-width: 1024px) {
+  .hud-overlay {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .stage-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #stage-panel {
+    grid-column: 1;
+    max-height: none;
+  }
+
+  .left-column {
+    max-height: none;
+  }
+}
+
+@media (max-width: 720px) {
+  html,
+  body {
+    overflow: auto;
+  }
+
+  .hud-overlay {
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .company-strip,
+  .answer-grid {
+    grid-template-columns: 1fr;
+  }
+}

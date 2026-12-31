@@ -1,0 +1,17 @@
+@keyframes pulseGlow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.brand-dot {
+  animation: pulseGlow 2.4s ease-in-out infinite;
+}
+
+.flash-select {
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.45);
+}

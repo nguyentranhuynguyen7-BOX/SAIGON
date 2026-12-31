@@ -1,0 +1,32 @@
+{
+  "rules": {
+    "rooms": {
+      ".read": "auth != null",
+      "$roomId": {
+        ".read": true,
+        "metadata": {
+          ".write": true
+        },
+        "companies": {
+          ".write": true
+        },
+        "gameState": {
+          ".write": true
+        },
+        "market": {
+          ".write": true
+        },
+        "pendingTrades": {
+          ".write": true
+        },
+        "history": {
+          ".write": true
+        },
+        "commands": {
+          ".read": true,
+          ".write": "auth != null"
+        }
+      }
+    }
+  }
+}
